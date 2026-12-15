@@ -19,7 +19,7 @@
   ],
   "start": {
     "program": ["HybridHeavenRecompiled.exe", "HybridHeavenRecompiled"],
-    "args": ["--game={input:game}"]
+    "args": ["{input:game}"]
   },
   "config": [
     {
