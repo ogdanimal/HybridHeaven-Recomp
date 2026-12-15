@@ -181,6 +181,8 @@ This is not an emulator and doesn't include copyrighted game assets. On first la
 | Linux | `~/.config/HybridHeavenRecompiled` |
 | Android | `Android/data/com.hybridheaven.recomp/files/data` |
 
+Started from [RecompLauncher](https://recomplauncher.com), all of it (and RT64's log) goes in the game's own `recompdata` folder instead, so the launcher can back up and move it with the game. A save from the places above comes over with **Settings → Saves**.
+
 The Android location is awkward to reach by hand on modern Android, which is why moving a save in is done through [Importing a Save](#importing-a-save) rather than by copying files around. On desktop you can also copy `hybridheaven.us.bin` into `saves/` directly — with the game closed, since it writes its in-memory copy back on exit.
 
 The port never modifies your ROM file, and the shipped builds contain no game data: the recompiler reads the game at *build* time, and the app loads the cartridge dump you supply.
