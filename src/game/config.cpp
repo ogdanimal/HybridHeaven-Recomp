@@ -169,6 +169,13 @@ namespace recomp {
 }
 
 std::filesystem::path hybridheaven::get_app_folder_path() {
+   // Started from RecompLauncher: its data folder for this game wins over
+   // everything below, portable.txt included.
+   std::filesystem::path launcher_data = hybridheaven::launcher_data_path();
+   if (!launcher_data.empty()) {
+       return launcher_data;
+   }
+
    // directly check for portable.txt (windows and native linux binary)
    if (std::filesystem::exists("portable.txt")) {
        return std::filesystem::current_path();

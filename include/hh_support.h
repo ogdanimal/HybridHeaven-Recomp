@@ -1,6 +1,7 @@
 #ifndef __HH_SUPPORT_H__
 #define __HH_SUPPORT_H__
 
+#include <cstdlib>
 #include <functional>
 #include <filesystem>
 #include <string>
@@ -14,6 +15,22 @@ namespace hybridheaven {
     void open_file_dialog(std::function<void(bool success, const std::filesystem::path& path)> callback);
     void open_file_dialog_multiple(std::function<void(bool success, const std::list<std::filesystem::path>& paths)> callback);
     void show_error_message_box(const char *title, const char *message);
+
+    // The data folder RecompLauncher gives this game (RECOMPLAUNCHER_DATA), or an
+    // empty path when it was not started from there. When it is set, everything
+    // the port writes goes in it -- settings, the stored ROM, saves, mods and
+    // RT64's files -- ahead of portable.txt. Unset, nothing changes.
+    inline std::filesystem::path launcher_data_path() {
+#if defined(_WIN32)
+        const wchar_t* data = _wgetenv(L"RECOMPLAUNCHER_DATA");
+#else
+        const char* data = std::getenv("RECOMPLAUNCHER_DATA");
+#endif
+        if (data == nullptr || data[0] == 0) {
+            return {};
+        }
+        return std::filesystem::path{ data };
+    }
 
 // Android: app-private data directory, set by MainActivity.nativeInit().
 // Implemented in android_glue.cpp; used by get_program_path().
