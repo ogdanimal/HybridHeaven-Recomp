@@ -1,5 +1,7 @@
 # Hybrid Heaven: Recompiled
 
+<a href="https://recomplauncher.com/game/hybridheaven-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A native port of **Hybrid Heaven** (Konami, 1999) to **Windows, Linux and Android** — it plays the game natively on your PC, phone or handheld, with no emulator. The N64 code is statically recompiled with [N64: Recompiled](https://github.com/N64Recomp/N64Recomp) and runs on [N64ModernRuntime](https://github.com/N64Recomp/N64ModernRuntime), using [RT64](https://github.com/rt64/rt64) for rendering — the same stack as [Goemon 64: Recompiled](https://github.com/klorfmorf/Goemon64Recomp).
 
 The decompilation it is built on lives in [`lib/hybridheaven`](lib/hybridheaven). For how the port itself works, see [BUILDING.md](BUILDING.md) and [`docs/development-notes.md`](docs/development-notes.md).
