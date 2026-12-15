@@ -123,6 +123,15 @@ jobs:
     env:
       VNAME: ${{ needs.guard.outputs.vname }}
     steps:
+      # Only recomplauncher.json, which goes at the top of both desktop packages
+      # so RecompLauncher can set the game up. No submodules, no game code.
+      - name: Checkout recomplauncher.json
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: repo
+          sparse-checkout: recomplauncher.json
+          sparse-checkout-cone-mode: false
+
       # By name, one at a time: never a pattern that could also match `codegen`.
       - name: Download Linux build
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -152,19 +161,24 @@ jobs:
           chmod +x "pkg/$L/HybridHeavenRecompiled"
           strip --strip-debug "pkg/$L/HybridHeavenRecompiled"
           cp -r in/linux/assets in/linux/recompcontrollerdb.txt "pkg/$L/"
+          cp repo/recomplauncher.json "pkg/$L/"
           tar -C pkg --owner=0 --group=0 -czf "out/$L.tar.gz" "$L"
 
           # Windows: the artifact is already the folder the .exe runs from.
           W="HybridHeaven-${VNAME}-windows-x64"
           mkdir -p "pkg/$W"
           cp -r in/windows/. "pkg/$W/"
+          cp repo/recomplauncher.json "pkg/$W/"
           (cd pkg && zip -qr "../out/$W.zip" "$W")
 
           # Each desktop package must carry its UI: v1.0.0-rc1's Windows zip had no
-          # assets/ at all and could not have started.
+          # assets/ at all and could not have started. It also carries
+          # recomplauncher.json beside the program, for RecompLauncher.
           for P in "pkg/$L" "pkg/$W"; do
             test -f "$P/assets/config_menu.rml" \
               || { echo "::error::$P has no assets/config_menu.rml"; exit 1; }
+            test -f "$P/recomplauncher.json" \
+              || { echo "::error::$P has no recomplauncher.json"; exit 1; }
           done
 
           APK=$(find in/android -name '*.apk' | head -1)
