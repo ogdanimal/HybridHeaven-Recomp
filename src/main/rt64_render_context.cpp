@@ -28,8 +28,9 @@
 #include <SDL_syswm.h>
 // ANativeWindow_acquire/_release, for the resume-window ownership invariant.
 #include <android/native_window.h>
-#include "hh_support.h"
 #endif
+// launcher_data_path() on desktop; android_program_path() on Android.
+#include "hh_support.h"
 
 #define HLSL_CPU
 #include "common/rt64_device_workarounds.h"
@@ -394,6 +395,17 @@ hybridheaven::renderer::RT64Context::RT64Context(uint8_t* rdram,
     // under, and turn the detection off so it never looks at the filesystem root.
     appConfig.detectDataPath = false;
     appConfig.dataPath = hybridheaven::android_program_path();
+#else
+    // Started from RecompLauncher: RT64's own files (rt64.log and its games/
+    // folder) go in the game's data folder rather than %LOCALAPPDATA%\rt64 or
+    // ~/.config/.rt64. Unset, RT64 picks its usual place as before.
+    {
+        std::filesystem::path launcher_data = hybridheaven::launcher_data_path();
+        if (!launcher_data.empty()) {
+            appConfig.detectDataPath = false;
+            appConfig.dataPath = launcher_data / "rt64";
+        }
+    }
 #endif
 
     app = std::make_unique<RT64::Application>(appCore, appConfig);

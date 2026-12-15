@@ -97,6 +97,10 @@
 // the settings menu exists to switch autosave on.
 #include "hh_save_rollback.h"
 
+// Not under HH_UI either: launcher_data_path() decides where both builds keep
+// their files.
+#include "hh_support.h"
+
 // The window icon needs both: `get_asset_path` is in support.cpp, which the build
 // compiles only with the UI, and the PNG decoder is rt64's vendored stb (declared
 // here, defined in rt64_texture_cache.cpp). A headless -DHH_UI=OFF measurement
@@ -2525,16 +2529,18 @@ int main(int argc, char** argv) {
     // different directory would present as a lost save file rather than as two
     // directories -- a false lead this project does not need another of.
     //
-    // get_app_folder_path() honours portable.txt next to the binary and
-    // $APP_FOLDER_PATH, otherwise ~/.config/HybridHeavenRecompiled. It lives in
+    // get_app_folder_path() honours $RECOMPLAUNCHER_DATA first, then portable.txt
+    // next to the binary and $APP_FOLDER_PATH, otherwise ~/.config/HybridHeavenRecompiled. It lives in
     // src/game/config.cpp, which the no-UI build does not compile (it pulls in the
     // whole config/input layer), so that build repeats the default here. Keep the
     // two in step; config.cpp is the original.
 #if defined(HH_UI)
     std::filesystem::path config_path = hybridheaven::get_app_folder_path();
 #else
-    std::filesystem::path config_path;
-    if (std::filesystem::exists("portable.txt")) {
+    std::filesystem::path config_path = hybridheaven::launcher_data_path();
+    if (!config_path.empty()) {
+        // Started from RecompLauncher: its data folder wins, as in config.cpp.
+    } else if (std::filesystem::exists("portable.txt")) {
         config_path = std::filesystem::current_path();
     } else if (const char* env = getenv("APP_FOLDER_PATH")) {
         config_path = std::filesystem::path{ env };
